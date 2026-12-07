@@ -9,8 +9,14 @@ variable "name" {
 }
 
 variable "description" {
-  type    = string
-  default = null
+  type        = string
+  description = "Up to 512 characters: letters, digits, whitespace and - . : _ / ( ) [ ] { } only (no commas or semicolons)"
+  default     = null
+
+  validation {
+    condition     = can(regex("^[A-Za-z0-9\\s.:_{}()\\[\\]/-]{0,512}$", var.description == null ? "" : var.description))
+    error_message = "GuardDuty accepts only letters, digits, whitespace and - . : _ / ( ) [ ] { } in a filter description, up to 512 characters."
+  }
 }
 
 variable "action" {
