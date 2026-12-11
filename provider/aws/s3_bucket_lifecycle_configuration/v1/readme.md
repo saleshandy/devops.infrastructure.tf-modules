@@ -17,3 +17,16 @@ module "example_bucket_lifecycle" {
   }]
 }
 ```
+
+On a versioned bucket, `expiration_days` only adds a delete marker; the old version is removed by
+`noncurrent_version_expiration_days`, so data lives for the sum of the two. For a versioned bucket
+that never expires current objects, use `expired_object_delete_marker = true` to clean up markers
+left once their old versions are gone:
+
+```hcl
+  rules = [{
+    id                                 = "expire-old-versions"
+    noncurrent_version_expiration_days = 30
+    expired_object_delete_marker       = true
+  }]
+```

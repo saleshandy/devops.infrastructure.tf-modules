@@ -20,10 +20,12 @@ resource "aws_s3_bucket_lifecycle_configuration" "main" {
         }
       }
 
+      # S3 rejects days and expired_object_delete_marker in the same expiration block
       dynamic "expiration" {
-        for_each = rule.value.expiration_days == null ? [] : [rule.value.expiration_days]
+        for_each = rule.value.expiration_days != null || rule.value.expired_object_delete_marker ? [1] : []
         content {
-          days = expiration.value
+          days                         = rule.value.expiration_days
+          expired_object_delete_marker = rule.value.expiration_days == null ? true : null
         }
       }
 
